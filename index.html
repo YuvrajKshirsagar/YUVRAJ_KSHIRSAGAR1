@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+      /* Landing animations */
+      .animate-gradient{background-size:200% 200%;animation:gradientShift 6s linear infinite}
+      @keyframes gradientShift{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+      .animate-fade-in{animation:fadeIn .7s ease-out both}
+      @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+      .hover-lift{transition:transform .25s ease, box-shadow .25s ease}
+      .hover-lift:hover{transform:translateY(-3px) scale(1.03)}
+      .hover-glow:hover{box-shadow:0 0 30px rgba(34,211,238,.25)}
+    </style>
+  </head>
+  <body class="min-h-screen bg-slate-950 text-white">
+    <div id="root"></div>
+    <script type="text/babel">
+      const { useState, useEffect } = React;
+
+      const Icon = ({ name, size = 24, className = "" }) => {
+        const paths = {
+          Mail: (
+            <path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 0l8 7 8-7" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          ),
+          Linkedin: (
+            <>
+              <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+              <rect x="2" y="9" width="4" height="12" rx="1" ry="1" stroke="currentColor" strokeWidth="2" fill="none" />
+              <circle cx="4" cy="4" r="2" fill="currentColor" />
+            </>
+          ),
+          Github: (
+            <path d="M12 .5a12 12 0 0 0-3.79 23.4c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.35-1.76-1.35-1.76-1.11-.76.08-.75.08-.75 1.22.09 1.86 1.26 1.86 1.26 1.09 1.86 2.86 1.32 3.56 1.01.11-.8.43-1.32.78-1.63-2.66-.3-5.46-1.33-5.46-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.16 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.64.25 2.86.12 3.16.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.47 5.92.44.38.83 1.12.83 2.26v3.35c0 .32.21.69.82.57A12 12 0 0 0 12 .5z" fill="currentColor" />
+          ),
+          Award: (
+            <>
+              <circle cx="12" cy="8" r="5" stroke="currentColor" strokeWidth="2" fill="none" />
+              <path d="M8 13l-2 9 6-3 6 3-2-9" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            </>
+          ),
+          GraduationCap: (
+            <>
+              <path d="M22 10l-10-5L2 10l10 5 10-5z" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M6 12v5a10 6 0 0 0 12 0v-5" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            </>
+          ),
+          Code: (
+            <>
+              <path d="M16 18l6-6-6-6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M8 6L2 12l6 6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            </>
+          ),
+          ChevronDown: (
+            <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          ),
+          ExternalLink: (
+            <>
+              <path d="M18 13v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M15 3h6v6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M10 14L21 3" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            </>
+          ),
+          YouTube: (
+            <>
+              <rect x="2" y="6" width="20" height="12" rx="3" ry="3" stroke="currentColor" strokeWidth="2" fill="none" />
+              <path d="M10 9l6 3-6 3V9z" fill="currentColor" />
+            </>
+          )
+        };
+        return (
+          <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">{paths[name] || null}</svg>
+        );
+      };
+
+      function Portfolio() {
+        const [isScrolled, setIsScrolled] = useState(false);
+        useEffect(() => {
+          const handleScroll = () => setIsScrolled(window.scrollY > 50);
+          window.addEventListener('scroll', handleScroll);
+          return () => window.removeEventListener('scroll', handleScroll);
+        }, []);
+
+        const skills = [
+          'Circuit Design', 'PCB Design', 'Embedded Systems', 'Power Electronics',
+          'Digital Signal Processors', 'FPGA', 'Altium Designer', 'Eagle PCB',
+          'Raspberry Pi', 'IoT', 'Control Systems', 'MATLAB', 'Python',
+          'C/C++', 'Java', 'MySQL', 'Code Composer Studio'
+        ];
+
+        const experiences = [
+          {
+            title: 'Project Associate',
+            company: 'Bhartiya Vidya Bhavans SPIT',
+            location: 'Mumbai, Maharashtra, India',
+            period: 'Jan 2025 - Present',
+            type: 'Part-time',
+            description: 'Working on Digital Signal Processors and advanced electronics projects.',
+            skills: ['Digital Signal Processors', 'Code Composer Studio', 'Embedded Systems'],
+            details: 'Contributed to DSP-based control algorithms and real-time data acquisition systems with code optimization for low-latency loops.',
+            images: [],
+            driveLink: ''
+          },
+          {
+            title: 'Project Intern',
+            company: 'IEEE SPIT',
+            location: 'Mumbai, Maharashtra, India',
+            period: 'Sep 2024 - Dec 2024',
+            type: 'Internship',
+            description: 'Full-Time Intern under DST, Government of India. Worked on Modular and Scalable LLC Resonant Converter with Integrated Control for Renewable Energy Applications.',
+            skills: ['Embedded Devices', 'Code Composer Studio', 'Power Electronics'],
+            details: 'A Full-Time Intern under the Department of Science & Technology (DST), Government of India, project sanction number DST/TDT/TDP-16/2022 at Sardar Patel Institute of Technology (SPIT). Project Title: A Modular and Interleaved Solid State Induction Heating Generator for Induction Casting Machine with Improved Input Power Factor.\n\nKey Contributions:\n• Designed and developed PCB layouts, schematic diagrams, and circuit designs for power control applications.\n• Worked on tuning and programming of the controller for precise power control implementation.\n• Gained hands-on experience with advanced hardware and software platforms relevant to real-time system development.\n• Collaborated within an interdisciplinary team ensuring compliance with DST guidelines and project standards.',
+            images: ['DST/WhatsApp Image 2025-09-14 at 4.06.33 PM.jpeg','DST/WhatsApp Image 2025-09-14 at 4.06.34 PM.jpeg'],
+            driveLink: ''
+          },
+          {
+            title: 'Intern',
+            company: 'Semtronics Pvt. Ltd.',
+            location: 'Mumbai, Maharashtra, India',
+            period: 'May 2024 - Aug 2024',
+            type: 'Internship',
+            description: 'Designed and developed a Programmable DC-DC LLC Resonant Buck Converter for advanced Power Control Applications.',
+            skills: ['Control Systems Design', 'Embedded Devices', 'PCB Design'],
+            details: 'During this four-month research internship, I worked on the design and development of a Programmable DC-DC LLC Resonant Buck Converter for advanced Power Control Applications. My responsibilities included:\n\nPCB Design & Schematic Development: Creating optimized multi-layer PCB layouts and schematics for high-efficiency resonant converter operation.\n\nCircuit Design: Developing and analyzing resonant topologies for stable, programmable DC-DC conversion.\n\nController Tuning & Programming: Implementing and fine-tuning digital control strategies for real-time power regulation.\n\nThe internship provided me with exposure to cutting-edge hardware platforms and software tools, strengthening my expertise in power electronics, embedded system control, and hardware design.',
+            images: ['LLC/DSC_4500.jpg','LLC/IMG_0233.jpg','LLC/WhatsApp Image 2025-09-14 at 4.10.43 PM.jpeg','LLC/WhatsApp Image 2025-09-14 at 4.34.09 PM.jpeg'],
+            driveLink: ''
+          },
+          {
+            title: 'Industrial Trainee',
+            company: 'RattanIndia Power Limited',
+            location: 'Amravati, Maharashtra, India',
+            period: 'Apr 2022 - May 2022',
+            type: 'Training',
+            description: 'Completed industrial training at Amravati Thermal Power Plant, a coal-based facility spanning 1,350 acres.',
+            skills: ['Thermal Power Plant', 'Power Distribution'],
+            details: 'Observed generator protection systems, coal handling, and distribution panels with safety protocols.',
+            images: [],
+            driveLink: ''
+          }
+        ];
+
+        const projects = [
+          {
+            title: 'High-Efficiency DC-DC Converter - IFEC 2025',
+            period: 'Nov 2024 - Jun 2025',
+            description: 'Represented India in IFEC 2025, reaching semi-finals in Atlanta and securing 3rd Runner-Up globally in Taiwan finals.',
+            achievement: 'IEEE IFEC 2025 3rd Runner-Up',
+            skills: ['Project Management', 'Team Management', 'Power Electronics'],
+            image: '🏆',
+            images: []
+          },
+          {
+            title: 'PCB Design Portfolio – Altium Designer',
+            period: 'Various (Selected Works)',
+            description: 'A showcase of multi-layer PCB designs, schematics, and manufacturing-ready layouts created using Altium Designer. You can view my consistently-built PCB projects in the links below.',
+            achievement: '',
+            skills: ['Altium Designer', 'PCB Design', 'DFM/Assembly'],
+            image: '⚙️',
+            images: ['YUVRAJJJ.png'],
+            driveLink: 'https://drive.google.com/drive/folders/1uweZOdeiURs3Fy9tTP7RIshz4XSusFvh?usp=sharing', // add Google Drive folder/file link here
+            cloudLink: ''  // add Altium 365/Altium Cloud link here
+          },
+          {
+            title: 'I2C Interfacing with Temp Sensor (FPGA)',
+            period: 'Jan 2024 – May 2024',
+            description: 'Demonstrated I2C protocol integration with a temperature sensor on a Nexys A7 FPGA board at SPIT, Mumbai.',
+            achievement: '',
+            skills: ['FPGA', 'I2C', 'Verilog/VHDL', 'Nexys A7'],
+            image: '🧊',
+            images: []
+          },
+          {
+            title: 'LLC Resonant Converter PCB Design',
+            period: 'Feb 2025 - Apr 2025',
+            description: 'Designed a 6-layer compact DC-DC converter PCB (8cm × 20cm) using Altium Designer with advanced optimization techniques.',
+            skills: ['PCB Manufacturing', 'Altium Designer', 'Circuit Design'],
+            image: '⚡',
+            images: []
+          },
+          {
+            title: 'IoT-Based Smart Automated Classroom',
+            period: 'Jul 2022 - Feb 2023',
+            description: 'Diploma final-year project creating an intelligent, energy-efficient classroom with automated attendance, lighting, and climate control using IoT.',
+            skills: ['Raspberry Pi', 'IoT', 'Embedded Programming', 'Circuit Design'],
+            image: '🏫',
+            images: []
+          }
+        ];
+
+        const certifications = [
+          {
+            title: 'Excellence Award – IEEE IFEC 2025 (Taiwan)',
+            issuer: 'IEEE',
+            date: 'Jul 2025',
+            description: 'Team Collaboration Excellence Award for representing India at IFEC 2025 Taiwan.',
+            link: 'https://drive.google.com/file/d/16bB1CggkYEpcdTovWtPYQ78uuyBQClEa/view?usp=sharing'
+          },
+          {
+            title: 'Resource Person – PCB Design Workshop',
+            issuer: 'Go-Green Technologies Pvt. Ltd.',
+            date: 'Mar 2025',
+            description: 'Conducted 3-day hands-on training on PCB Design, Circuit Design using Altium, and Thermal Analysis.',
+            link: 'https://drive.google.com/file/d/1RIFUtFF4mTTFvoRlynUC6wnwM8W_JPgW/view?usp=sharing'
+          }
+        ];
+
+        const publications = [
+          {
+            title: 'SQL-BASED FRAUD DETECTION IN BANKING SYSTEMS: REAL-TIME MONITORING WITH SMS ALERTS',
+            venue: 'International Research Journal Of Modernization In Engineering Technology And Science (IRJMETS)',
+            date: 'May 2025 (Volume 07, Issue 05)',
+            authors: 'Yuvraj Kshirsagar',
+            paperId: 'IRJMETS70500170113',
+            description: 'This is to certify that author “Yuvraj Kshirsagar” with paper ID “IRJMETS70500170113” has published a paper entitled “SQL-BASED FRAUD DETECTION IN BANKING SYSTEMS: REAL-TIME MONITORING WITH SMS ALERTS” in IRJMETS, Volume 07, Issue 05, May 2025.',
+            link: 'https://drive.google.com/file/d/1rS66Ikc7DvhZ-leUHRkQlOXxZ8rx6csH/view?usp=sharing'
+          }
+        ];
+
+        const igecImages = ['IGEC/_DSC2762.jpg','IGEC/DSC_4500.jpg','IGEC/PHOTO-2025-10-12-00-33-25.jpg'];
+
+        return (
+          <div className="min-h-screen relative text-white">
+            {/* Blurred 4K background image */}
+            <div aria-hidden="true" className="fixed inset-0 -z-10 overflow-hidden">
+              <img src="./IGEC/_DSC2762.jpg" alt="Background" className="w-full h-full object-cover blur-[2px] opacity-30 scale-110" onError={(e)=>{e.target.style.display='none';}} />
+              <div className="absolute inset-0 bg-gradient-to-br from-slate-950/80 via-slate-900/80 to-slate-950/85" />
+            </div>
+            <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-slate-900/95 backdrop-blur-md shadow-lg' : 'bg-transparent'}`}>
+              <div className="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+                <a href="mailto:kshirsagaryuvraj666@gmail.com" className="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">YK</a>
+                <div className="flex gap-6">
+                  <a href="#about" className="hover:text-cyan-400 transition-colors">About</a>
+                  <a href="#experience" className="hover:text-cyan-400 transition-colors">Experience</a>
+                  <a href="#projects" className="hover:text-cyan-400 transition-colors">Projects</a>
+                  <a href="#contact" className="hover:text-cyan-400 transition-colors">Contact</a>
+                </div>
+              </div>
+            </nav>
+
+            <section id="hero" className="min-h-screen flex items-center justify-center px-6 pt-20">
+              <div className="max-w-4xl text-center animate-fade-in">
+                <div className="mb-6">
+                  <div className="group w-48 h-48 mx-auto rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 p-1 mb-6 transition-all duration-300 hover:shadow-[0_0_40px_rgba(34,211,238,0.35)] animate-gradient hover-lift">
+                    <img src="./yuvrraj.jpeg" alt="Yuvraj Kshirsagar" className="w-full h-full rounded-full object-cover transition-transform duration-300 group-hover:scale-105" onError={(e)=>{e.target.style.display='none';e.target.parentElement.innerHTML='<div class=\"w-full h-full rounded-full bg-slate-900 flex items-center justify-center text-6xl\">👨‍💻</div>';}} />
+                  </div>
+                </div>
+                <h1 className="text-6xl font-bold mb-4 bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text text-transparent animate-gradient">Yuvraj Kshirsagar</h1>
+                <p className="text-2xl text-cyan-400 mb-6">Electronic Engineer</p>
+                <p className="text-xl text-slate-300 mb-8 max-w-2xl mx-auto">IEEE IFEC 2025 3rd Runner Up | Final Year Student @SPIT | Power Electronics & Embedded Systems Specialist</p>
+                <div className="flex gap-4 justify-center mb-6">
+                  <a href="mailto:kshirsagaryuvraj666@gmail.com" className="p-3 bg-slate-800 rounded-full hover:bg-cyan-600 transition-all transform hover:scale-110 hover-glow"><Icon name="Mail" size={24} /></a>
+                  <a href="https://linkedin.com/in/yuvraj-kshirsagar-892a61296" target="_blank" rel="noopener noreferrer" className="p-3 bg-slate-800 rounded-full hover:bg-cyan-600 transition-all transform hover:scale-110 hover-glow"><Icon name="Linkedin" size={24} /></a>
+                  <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="p-3 bg-slate-800 rounded-full hover:bg-cyan-600 transition-all transform hover:scale-110 hover-glow"><Icon name="Github" size={24} /></a>
+                  <a href="https://www.youtube.com/@I_am_Yuvraj" target="_blank" rel="noopener noreferrer" className="p-3 bg-slate-800 rounded-full hover:bg-cyan-600 transition-all transform hover:scale-110 hover-glow"><Icon name="YouTube" size={24} /></a>
+                </div>
+                <div className="flex gap-4 justify-center mb-12">
+                  <a href="https://drive.google.com/file/d/13MqfNxo1YS3H_l4ltdEhCYl_1zaU_IrG/view?usp=sharing" target="_blank" rel="noopener noreferrer" className="px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-full font-semibold hover:from-cyan-600 hover:to-blue-700 transition-all transform hover:scale-105 hover-glow hover-lift">View Resume</a>
+                  <a href="https://drive.google.com/uc?export=download&id=13MqfNxo1YS3H_l4ltdEhCYl_1zaU_IrG" className="px-6 py-3 bg-slate-800 rounded-full font-semibold hover:bg-slate-700 transition-all transform hover:scale-105 hover-lift">Download Resume</a>
+                </div>
+                <Icon name="ChevronDown" className="mx-auto animate-bounce text-cyan-400" size={32} />
+              </div>
+            </section>
+
+            <section id="about" className="py-20 px-6">
+              <div className="max-w-6xl mx-auto">
+                <h2 className="text-4xl font-bold mb-12 text-center"><span className="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">About Me</span></h2>
+                <div className="grid md:grid-cols-2 gap-8 mb-12">
+                  <div className="bg-slate-800/50 backdrop-blur-sm p-8 rounded-2xl border border-slate-700 hover:border-cyan-500 transition-all"><Icon name="GraduationCap" className="text-cyan-400 mb-4" size={40} /><h3 className="text-2xl font-bold mb-4">Education</h3><div className="space-y-4"><div><h4 className="text-lg font-semibold text-cyan-400">BTech, Electronics & Telecommunications</h4><p className="text-slate-300">Bhartiya Vidya Bhavans SPIT, Mumbai</p><p className="text-slate-400 text-sm">Sep 2023 - Apr 2026</p></div><div><h4 className="text-lg font-semibold text-cyan-400">Diploma, Electronics & Telecommunications</h4><p className="text-slate-300">Government Polytechnic, Amravati</p><p className="text-slate-400 text-sm">Jan 2021 - Apr 2023</p></div></div></div>
+                  <div className="bg-slate-800/50 backdrop-blur-sm p-8 rounded-2xl border border-slate-700 hover:border-cyan-500 transition-all">
+                    <Icon name="Award" className="text-cyan-400 mb-4" size={40} />
+                    <h3 className="text-2xl font-bold mb-4">Achievements</h3>
+                    <ul className="space-y-3 text-slate-300">
+                      <li className="flex items-start"><span className="text-cyan-400 mr-2">🏆</span><span>IEEE IFEC 2025 3rd Runner-Up (Taiwan Finals)</span></li>
+                      <li className="flex items-start"><span className="text-cyan-400 mr-2">🇮🇳</span><span>Sole qualifying team from India at IFEC 2025</span></li>
+                      <li className="flex items-start"><span className="text-cyan-400 mr-2">🎓</span><span>Resource Person for PCB Design Workshop</span></li>
+                      <li className="flex items-start"><span className="text-cyan-400 mr-2">⚡</span><span>DST-Sponsored Research Project Contributor</span></li>
+                    </ul>
+                  </div>
+                </div>
+                <div className="bg-slate-800/50 backdrop-blur-sm p-8 rounded-2xl border border-slate-700"><h3 className="text-2xl font-bold mb-6 flex items-center"><Icon name="Code" className="text-cyan-400 mr-3" size={32} />Technical Skills</h3><div className="flex flex-wrap gap-3">{skills.map((skill,i)=>(<span key={i} className="px-4 py-2 bg-slate-700/50 rounded-full text-sm border border-slate-600 hover:border-cyan-500 hover:bg-slate-700 transition-all cursor-default">{skill}</span>))}</div></div>
+              </div>
+            </section>
+
+            {/* IFEC Taiwan Highlight */}
+            <section className="py-20 px-6">
+              <div className="max-w-6xl mx-auto">
+                <h2 className="text-4xl font-bold mb-12 text-center"><span className="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">IFEC 2025 Taiwan Finals</span></h2>
+                <div className="bg-slate-800/50 backdrop-blur-sm p-8 rounded-2xl border border-slate-700 hover:border-cyan-500 transition-all">
+                  <p className="text-slate-300 text-sm whitespace-pre-line">🇮🇳 Proud Moment for Team India at IFEC 2025 Finals! ✨
+Thrilled to share that our team from Bhartiya Vidya Bhavans Sardar Patel Institute of Technology Munshi Nagar Andheri Mumbai secured the 4th position globally 🏅 and was honored with the Team Collaboration Excellence Award at the @IEEE International Future Energy Challenge (IFEC) 2025 Finals held in Taoyuan City, Taiwan!
+Representing India on a global stage alongside top international teams was an incredible experience filled with learning, innovation, and unforgettable memories. We also received a cash prize of 500 USD, making the achievement even more rewarding.
+A big shoutout to my amazing teammates: ✨ Honored to represent India on the global stage and bring this recognition home. A moment of pride and gratitude! 🏆
+hashtag#IFEC2025 hashtag#IEEE hashtag#PSMA hashtag#PELS hashtag#IAS hashtag#PES hashtag#ChromaATEInc hashtag#TaipeiTech hashtag#TeamIndia hashtag#SPIT</p>
+                  <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {igecImages.map((src, i) => (
+                      <img key={i} src={`./${src}`} alt={`IFEC 2025 Taiwan ${i+1}`} className="w-full h-52 object-cover rounded-xl border border-slate-700 hover:border-cyan-500 transition-transform duration-300 transform hover:scale-105" onError={(e)=>{e.target.style.display='none';}} />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section id="experience" className="py-20 px-6 bg-slate-900/50">
+              <div className="max-w-6xl mx-auto">
+                <h2 className="text-4xl font-bold mb-12 text-center"><span className="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">Experience</span></h2>
+                <div className="space-y-6">
+                  {experiences.map((exp, index) => (
+                    <div key={index} className="bg-slate-800/50 backdrop-blur-sm p-8 rounded-2xl border border-slate-700 hover:border-cyan-500 transition-all transform hover:scale-105 hover:shadow-[0_0_30px_rgba(34,211,238,0.15)]">
+                      <div className="flex items-start justify-between mb-4">
+                        <div>
+                          <h3 className="text-2xl font-bold text-cyan-400">{exp.title}</h3>
+                          <p className="text-lg text-slate-300">{exp.company}</p>
+                          <p className="text-sm text-slate-400">{exp.location}</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-slate-300">{exp.period}</p>
+                          <span className="inline-block mt-2 px-3 py-1 bg-cyan-600/20 text-cyan-400 rounded-full text-sm">{exp.type}</span>
+                        </div>
+                      </div>
+                      <p className="text-slate-300 mb-4">{exp.description}</p>
+                      <div className="flex flex-wrap gap-2">{exp.skills.map((s,i)=>(<span key={i} className="px-3 py-1 bg-slate-700/50 rounded-full text-xs border border-slate-600">{s}</span>))}</div>
+                      {(exp.details || (exp.images && exp.images.length) || exp.driveLink) && (
+                        <details className="mt-6 group">
+                          <summary className="cursor-pointer select-none flex items-center gap-2 text-cyan-400 hover:text-cyan-300"><span className="font-semibold">More details</span><svg className="transition-transform duration-200 group-open:rotate-180" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+                          <div className="mt-4 space-y-4">
+                            {exp.details && (<p className="text-slate-300 text-sm whitespace-pre-line">{exp.details}</p>)}
+                            {Array.isArray(exp.images) && exp.images.length > 0 && (
+                              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                                {exp.images.map((src,i)=>(<img key={i} src={`./${src}`} alt={`${exp.title} ${i+1}`} className="w-full h-40 object-cover rounded-xl border border-slate-700 hover:border-cyan-500 transition-transform duration-300 transform hover:scale-105 hover:shadow-lg" onError={(e)=>{e.target.style.display='none';}} />))}
+                              </div>
+                            )}
+                            {exp.driveLink && (<a href={exp.driveLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-cyan-400 hover:text-cyan-300 underline">View files on Drive<Icon name="ExternalLink" size={16} /></a>)}
+                          </div>
+                        </details>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            <section id="projects" className="py-20 px-6">
+              <div className="max-w-6xl mx-auto">
+                <h2 className="text-4xl font-bold mb-12 text-center"><span className="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">Featured Projects</span></h2>
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {projects.map((project, index) => (
+                    <div key={index} className="bg-slate-800/50 backdrop-blur-sm p-6 rounded-2xl border border-slate-700 hover:border-cyan-500 transition-all hover:transform hover:scale-105">
+                      {Array.isArray(project.images) && project.images.length > 0 ? (
+                        <div className="mb-4 grid grid-cols-3 gap-2">{project.images.map((src,i)=>(<img key={i} src={`./${src}`} alt={`${project.title} ${i+1}`} className="w-full h-20 object-cover rounded-lg border border-slate-700 hover:border-cyan-500 transition-colors" onError={(e)=>{e.target.style.display='none';}} />))}</div>
+                      ) : (
+                        <div className="text-6xl mb-4">{project.image}</div>
+                      )}
+                      <h3 className="text-xl font-bold mb-2 text-cyan-400">{project.title}</h3>
+                      <p className="text-sm text-slate-400 mb-3">{project.period}</p>
+                      {project.achievement && (<div className="mb-3 px-3 py-1 bg-yellow-600/20 text-yellow-400 rounded-full text-sm inline-block">{project.achievement}</div>)}
+                      <p className="text-slate-300 mb-4 text-sm">{project.description}</p>
+                      {project.title === 'PCB Design Portfolio – Altium Designer' && (
+                        <div className="flex flex-wrap gap-3 mb-4">
+                          <a
+                            href={project.driveLink || 'javascript:void(0)'}
+                            rel={project.driveLink ? 'noopener noreferrer' : undefined}
+                            target={project.driveLink ? '_blank' : undefined}
+                            className={`px-3 py-2 rounded-full text-sm font-semibold transition-all ${project.driveLink ? 'bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700' : 'bg-slate-700/60 cursor-not-allowed opacity-60'}`}
+                          >
+                            Drive Link
+                          </a>
+                          <a
+                            href={project.cloudLink || 'javascript:void(0)'}
+                            rel={project.cloudLink ? 'noopener noreferrer' : undefined}
+                            target={project.cloudLink ? '_blank' : undefined}
+                            className={`px-3 py-2 rounded-full text-sm font-semibold transition-all ${project.cloudLink ? 'bg-slate-800 hover:bg-slate-700' : 'bg-slate-700/60 cursor-not-allowed opacity-60'}`}
+                          >
+                            Altium Cloud
+                          </a>
+                        </div>
+                      )}
+                      <div className="flex flex-wrap gap-2">{project.skills.slice(0,3).map((s,i)=>(<span key={i} className="px-2 py-1 bg-slate-700/50 rounded-full text-xs border border-slate-600">{s}</span>))}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            <section className="py-20 px-6 bg-slate-900/50">
+              <div className="max-w-6xl mx-auto">
+                <h2 className="text-4xl font-bold mb-12 text-center"><span className="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">Certifications & Awards</span></h2>
+                <div className="grid md:grid-cols-2 gap-6">
+                  {certifications.map((cert, index) => (
+                    <div key={index} className="bg-slate-800/50 backdrop-blur-sm p-6 rounded-2xl border border-slate-700 hover:border-cyan-500 transition-all">
+                      {cert.link ? (
+                        <a href={cert.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-cyan-400 hover:text-cyan-300 underline text-xl font-bold mb-2">{cert.title}<Icon name="ExternalLink" size={16} /></a>
+                      ) : (
+                        <h3 className="text-xl font-bold mb-2 text-cyan-400">{cert.title}</h3>
+                      )}
+                      <p className="text-slate-300 mb-1">{cert.issuer}</p>
+                      <p className="text-sm text-slate-400 mb-3">{cert.date}</p>
+                      <p className="text-slate-300 text-sm">{cert.description}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            <section className="py-20 px-6">
+              <div className="max-w-6xl mx-auto">
+                <h2 className="text-4xl font-bold mb-12 text-center"><span className="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">Publications</span></h2>
+                <div className="grid grid-cols-1 gap-6">
+                  {publications.map((pub, index) => (
+                    <div key={index} className="bg-slate-800/50 backdrop-blur-sm p-6 rounded-2xl border border-slate-700 hover:border-cyan-500 transition-all">
+                      <a href={pub.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-cyan-400 hover:text-cyan-300 underline text-xl font-bold mb-2">{pub.title}<Icon name="ExternalLink" size={16} /></a>
+                      <p className="text-slate-300 mb-1">{pub.venue}</p>
+                      <p className="text-sm text-slate-400 mb-1">{pub.date}</p>
+                      <p className="text-sm text-slate-400 mb-3">Paper ID: {pub.paperId}</p>
+                      <p className="text-slate-300 text-sm">{pub.description}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            <section id="contact" className="py-20 px-6">
+              <div className="max-w-4xl mx-auto text-center">
+                <h2 className="text-4xl font-bold mb-8"><span className="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">Get In Touch</span></h2>
+                <p className="text-xl text-slate-300 mb-12">Open to opportunities in Electronic Engineering, Power Electronics, and Embedded Systems</p>
+                <div className="flex gap-6 justify-center">
+                  <a href="mailto:kshirsagaryuvraj666@gmail.com" className="px-8 py-4 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-full font-semibold hover:from-cyan-600 hover:to-blue-700 transition-all transform hover:scale-105 flex items-center gap-2"><Icon name="Mail" size={20} />Email Me</a>
+                  <a href="https://linkedin.com/in/yuvraj-kshirsagar-892a61296" target="_blank" rel="noopener noreferrer" className="px-8 py-4 bg-slate-800 rounded-full font-semibold hover:bg-slate-700 transition-all transform hover:scale-105 flex items-center gap-2"><Icon name="Linkedin" size={20} />LinkedIn</a>
+                </div>
+              </div>
+            </section>
+
+            <footer className="py-8 px-6 border-t border-slate-800">
+              <div className="max-w-6xl mx-auto text-center text-slate-400"><p>© 2025 Yuvraj Kshirsagar. Built with React & Tailwind CSS</p><p className="text-sm mt-2">Mumbai, Maharashtra, India</p></div>
+            </footer>
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<Portfolio />);
+    </script>
+  </body>
+  </html>
+
+ 
